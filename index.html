@@ -192,24 +192,34 @@ Browse Accommodation
 
 <div class="search">
 
-<input type="text" placeholder="Search location">
+<input id="homeSearch" type="text" placeholder="Search location">
 
-<select>
-<option>Select University</option>
+<select id="homeUni">
+<option value="">Select University</option>
 <option>Nelson Mandela University</option>
 <option>University of Cape Town</option>
 <option>University of Pretoria</option>
 <option>Stellenbosch University</option>
 </select>
 
-<select>
-<option>Budget</option>
-<option>Under R2500</option>
-<option>R2500-R4000</option>
-<option>Above R4000</option>
+<select id="homeBudget">
+<option value="">Budget</option>
+<option value="0-2500">Under R2500</option>
+<option value="2500-4000">R2500-R4000</option>
+<option value="4000-">Above R4000</option>
 </select>
 
-<button>Search</button>
+<button id="homeSearchBtn">Search</button>
+<script>
+document.getElementById("homeSearchBtn").addEventListener("click", () => {
+    const [min, max] = document.getElementById("homeBudget").value.split("-");
+    location.href = "listings.html?" + new URLSearchParams({
+        q: document.getElementById("homeSearch").value.trim(),
+        uni: document.getElementById("homeUni").value,
+        min: min || "", max: max || ""
+    });
+});
+</script>
 
 </div>
 
