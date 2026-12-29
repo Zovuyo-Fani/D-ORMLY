@@ -134,7 +134,7 @@ service cloud.firestore {
           'studentId', 'studentName', 'studentEmail', 'propertyId', 'propertyName', 'ownerId',
           'moveInDate', 'studyPeriod', 'specialRequests', 'monthlyRent', 'depositOption',
           'depositAmount', 'commissionAmount', 'bookingFeeAmount', 'amountDue', 'status',
-          'paymentSubmissionId', 'declineReason', 'createdAt', 'updatedAt'
+          'paymentSubmissionId', 'declineReason', 'createdAt', 'updatedAt', 'studentPhone'
         ]) &&
         request.resource.data.keys().hasAll([
           'studentId', 'studentName', 'studentEmail', 'propertyId', 'propertyName', 'ownerId',
@@ -152,6 +152,7 @@ service cloud.firestore {
           exists(/databases/$(database)/documents/properties/$(request.resource.data.propertyId)) &&
           get(/databases/$(database)/documents/properties/$(request.resource.data.propertyId)).data.ownerId
             == request.resource.data.ownerId &&
+          request.resource.data.get('studentPhone', '+27000000000').matches('^[+][0-9]{9,15}$') &&
           request.resource.data.studentName is string &&
           request.resource.data.studentName.size() <= 120 &&
           request.resource.data.moveInDate is string &&

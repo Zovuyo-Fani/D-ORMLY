@@ -676,6 +676,7 @@ async function saveBookingAfterPayment(submissionId) {
         studentId: currentUser.uid,
         studentName: document.getElementById("studentName").textContent,
         studentEmail: currentUser.email || "",
+        ...(existing && existing.studentPhone ? { studentPhone: existing.studentPhone } : {}),
         propertyId: selectedPropertyId,
         propertyName: document.getElementById("propertyName").textContent,
         ownerId: loadedProperty.ownerId,

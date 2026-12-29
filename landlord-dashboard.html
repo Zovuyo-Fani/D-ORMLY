@@ -297,6 +297,7 @@ async function loadProperties(user) {
                     <span class="ln${computeCharges(p).depositRequired === null ? " dep-warn" : ""}">${esc(depositSummary(p))}${computeCharges(p).depositRequired === null ? " · please tell us if you want a deposit" : ""}</span>
                 </div>
                 <div class="prop-actions">
+                    <button class="small-btn" data-edit="${esc(p.id)}">Edit</button>
                     <button class="small-btn" data-deposit="${esc(p.id)}">Deposit</button>
                     <a class="small-btn" href="property.html?id=${encodeURIComponent(p.id)}">View</a>
                     <button class="small-btn danger" data-delete="${esc(p.id)}">Delete</button>
@@ -347,6 +348,39 @@ async function loadProperties(user) {
             });
         });
  
+        list.querySelectorAll("[data-edit]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const item = btn.closest(".prop-item");
+                const open = item.querySelector(".full-edit");
+                if (open) { open.remove(); return; }
+                const p = props.find((x) => x.id === btn.dataset.edit);
+                const form = document.createElement("form");
+                form.className = "full-edit";
+                form.style.cssText = "display:grid;gap:8px;width:100%;flex-basis:100%";
+                form.innerHTML = [["propertyName", "Name"], ["rent", "Monthly rent (R)", "number"], ["university", "University"],
+                    ["address", "Address"], ["phone", "Contact number", "tel"], ["rooms", "Total rooms", "number"], ["description", "Description"]]
+                    .map(([key, label, type]) => `<label>${label}<br>` + (key === "description"
+                        ? `<textarea name="${key}" rows="4" style="width:100%">${esc(p[key] || "")}</textarea>`
+                        : `<input name="${key}" type="${type || "text"}" min="0" value="${esc(p[key] ?? "")}" style="width:100%" required>`) + "</label>").join("")
+                    + '<button class="small-btn" type="submit">Save changes</button><span role="status"></span>';
+                item.style.flexWrap = "wrap";
+                item.appendChild(form);
+                form.addEventListener("submit", async (event) => {
+                    event.preventDefault();
+                    const data = Object.fromEntries(new FormData(form));
+                    data.rent = Number(data.rent);
+                    data.rooms = Number(data.rooms);
+                    try {
+                        await updateDoc(doc(db, "properties", p.id), data);
+                        loadProperties(user);
+                    } catch (error) {
+                        console.error(error);
+                        form.querySelector("[role=status]").textContent = "Could not save: " + error.message;
+                    }
+                });
+            });
+        });
+
         list.querySelectorAll("[data-delete]").forEach((btn) => {
             btn.addEventListener("click", async () => {
                 if (!confirm("Delete this property? This cannot be undone.")) return;
@@ -445,6 +479,7 @@ async function loadRequests(user) {
                     <span class="ln">Wants to book: <b style="display:inline;font-size:13px">${esc(b.propertyName)}</b> · R${esc(money(b.monthlyRent))} / month</span>
                     <span class="ln">Move-in: ${esc(b.moveInDate || "not given")} · ${esc(PERIOD_LABEL[b.studyPeriod] || "")}</span>
                     <span class="ln">Email: <a href="mailto:${email}">${email}</a></span>
+                    ${b.studentPhone ? `<span class="ln">${esc(b.studentPhone)} <a class="small-btn" target="_blank" rel="noopener" href="https://wa.me/${String(b.studentPhone).replace(/\D/g, "")}">WhatsApp</a></span>` : ""}
                     ${ownerMoneyLine(b) ? `<span class="ln">${esc(ownerMoneyLine(b))}</span>` : ""}
                     ${b.specialRequests ? `<span class="ln">Request: ${esc(b.specialRequests)}</span>` : ""}
                     ${b.status === "requested" ? `<span class="ln"><button class="small-btn" data-accept="${esc(b.id)}">Accept</button> <button class="small-btn danger" data-decline="${esc(b.id)}">Decline</button></span>` : ""}

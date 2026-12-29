@@ -267,6 +267,12 @@ setTimeout(function(){
             <form id="bookingForm">
  
                 <div class="form-group">
+                    <label for="studentPhone">Your WhatsApp number</label>
+                    <input type="tel" id="studentPhone" autocomplete="tel" placeholder="e.g. 082 123 4567" required>
+                    <label><input type="checkbox" required style="width:auto"> Dormly and this property's owner may contact me on WhatsApp about my booking.</label>
+                </div>
+
+                <div class="form-group">
                     <label for="moveInDate">Move-in Date</label>
                     <input type="date" id="moveInDate" required>
                 </div>
@@ -571,6 +577,10 @@ setTimeout(function(){
             }
  
             loggedInUser = user;
+            getDoc(doc(db, "users", user.uid)).then((s) => {
+                const box = document.getElementById("studentPhone");
+                if (!box.value && s.exists()) box.value = s.data().phone || "";
+            }).catch(() => {});
             await loadProperty();
         });
  
@@ -617,6 +627,12 @@ setTimeout(function(){
                 return;
             }
  
+            const studentPhone = document.getElementById("studentPhone").value.replace(/[\s()-]/g, "").replace(/^0(?=\d{9}$)/, "+27");
+            if (!/^\+\d{9,15}$/.test(studentPhone)) {
+                showMessage("Please enter a valid WhatsApp number, e.g. 082 123 4567.");
+                return;
+            }
+
             submitting = true;
             paymentButton.disabled = true;
             paymentButton.textContent = "Preparing Payment...";
@@ -655,6 +671,7 @@ setTimeout(function(){
                         studentId: loggedInUser.uid,
                         studentName: studentName || loggedInUser.displayName || "Student",
                         studentEmail: loggedInUser.email || "",
+                        studentPhone: studentPhone,
                         propertyId: propertyId,
                         propertyName: propertyNameElement.textContent || "Property",
                         ownerId: loadedProperty.ownerId,
