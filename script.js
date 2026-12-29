@@ -84,6 +84,11 @@ window.signup = async function () {
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     const role = document.getElementById("role").value;
+    const phone = document.getElementById("phone").value.replace(/[\s()-]/g, "").replace(/^0(?=\d{9}$)/, "+27");
+    if (!/^\+\d{9,15}$/.test(phone)) {
+        showFormMessage("Please enter a valid WhatsApp number, e.g. 082 123 4567.");
+        return;
+    }
 
     // Landlords must attach their documents. Check them BEFORE the account is
     // created, so nobody ends up with an account and a failed upload.
@@ -121,6 +126,7 @@ window.signup = async function () {
             name: name,
             email: email,
             role: role,
+            phone: phone,
             createdAt: new Date()
 
         });
